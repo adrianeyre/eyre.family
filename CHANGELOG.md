@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0](https://github.com/adrianeyre/eyre.family/compare/v1.1.0...v1.2.0) (2026-12-31)
+
+### Features
+
+* end the zoom with the cottage in two thirds of the screen ([3c0b5a1](https://github.com/adrianeyre/eyre.family/commit/3c0b5a1ff118e4aa407818aecb8deded87c492a0))
+
 ## [1.1.0](https://github.com/adrianeyre/eyre.family/compare/v1.0.0...v1.1.0) (2026-12-31)
 
 ### Features
