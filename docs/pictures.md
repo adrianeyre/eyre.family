@@ -4,10 +4,15 @@
 
 The countryside is a 3D model, written in Python in `art/scene.py` and rendered with
 [Blender](https://www.blender.org) 5.3. There are four pictures: day and evening, each in landscape
-at 6000 by 2730 pixels and in portrait at 1800 by 3600. The browser downloads one, in a size that
-suits the screen. The landscape is wider than most screens, so that they crop its sides and not the
+at 6000 by 2730 pixels and in portrait at 1800 by 3600. Each has a close-up of the cottage too, from
+the same camera but much sharper, which lies exactly over it. The browser downloads one picture and
+its close-up, in sizes that suit the screen. The landscape is wider than most screens, so that they
+crop its sides and not the
 lane and the sheep along its foot. Both shapes show more than the page ends on, because it opens on
-the whole view and moves in by the amount in `--closer`, in `src/style.css`.
+the whole view and moves in until only the close-up shows.
+
+The places of the cottage and the close-up in each picture are in `.view`, in `src/style.css`. If you
+move either in `art/scene.py`, change them there too.
 
 The files the site serves are in the repository, so you need this only to change them.
 
@@ -27,7 +32,7 @@ flock, trees and walls are further down, and the light and the camera are at the
 Each takes about two minutes on a fast Mac.
 
 ```sh
-for time in day evening; do for shape in landscape portrait; do
+for time in day evening; do for shape in landscape portrait landscape-close portrait-close; do
   blender -b --python-exit-code 1 -P art/scene.py -- $time $shape /tmp/renders/$time-$shape.png 100 160
 done; done
 node art/images.ts /tmp/renders
@@ -45,3 +50,6 @@ pnpm run build
 pnpm run preview          # leave this running
 node art/screenshots.ts   # in another terminal
 ```
+
+Sites keep a copy of the link preview. When it changes, raise the number after `share.jpg?v=` in
+`index.html`, so that they fetch the new one.

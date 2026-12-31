@@ -1,6 +1,6 @@
 """Models the countryside behind the home page and renders it with Blender.
 
-blender -b --python-exit-code 1 -P art/scene.py -- <day|evening> <landscape|portrait> <out.png> [scale %] [samples]
+blender -b --python-exit-code 1 -P art/scene.py -- <day|evening> <landscape|portrait>[-close] <out.png> [scale %] [samples]
 """
 
 import math
@@ -16,7 +16,8 @@ TIME, SHAPE, OUT = args[:3]
 SCALE = int(args[3]) if len(args) > 3 else 100
 SAMPLES = int(args[4]) if len(args) > 4 else 256
 DAY = TIME == "day"
-WIDE = SHAPE == "landscape"
+WIDE = SHAPE.startswith("landscape")
+CLOSE = SHAPE.endswith("-close")
 rng = np.random.default_rng(7)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -988,7 +989,7 @@ scene.camera = camera
 width, tall = (6000, 2730) if WIDE else (1800, 3600)
 horizon = 0.31 if WIDE else 0.404  # From the bottom of the picture.
 camera.data.sensor_fit = "HORIZONTAL"
-camera.data.lens = 14.07 if WIDE else 48.9  # Wide, as the page starts here and moves in by a third.
+camera.data.lens = 14.07 if WIDE else 48.9  # Wide, as the page starts here and moves in.
 camera.data.shift_y = (0.5 - horizon) * tall / width
 camera.data.clip_end = 9000
 camera.location = (0, 0, 7.2)
@@ -997,6 +998,14 @@ camera.rotation_euler = (math.pi / 2, 0, 0 if WIDE else math.radians(-3.5))
 r = scene.render
 r.engine = "CYCLES"
 r.resolution_x, r.resolution_y, r.resolution_percentage = width, tall, SCALE
+if CLOSE:
+    # The part of the picture that the page ends on, much sharper. src/style.css lays it over the
+    # whole picture, so it has these numbers too.
+    left, top, right, bottom, sharper = (2380, 1390, 3700, 2190, 3.6) if WIDE else (530, 1520, 1480, 2720, 2.2)
+    r.resolution_percentage = round(SCALE * sharper)
+    r.use_border = r.use_crop_to_border = True
+    r.border_min_x, r.border_max_x = left / width, right / width
+    r.border_min_y, r.border_max_y = 1 - bottom / tall, 1 - top / tall
 r.filepath = OUT
 r.image_settings.file_format = "PNG"
 prefs = bpy.context.preferences.addons["cycles"].preferences

@@ -121,7 +121,11 @@ for (const mode of ['Light', 'Dark']) {
 
 test('follows the device until a mode is chosen, and remembers the choice', async ({ page }) => {
   const picture = () =>
-    page.locator('.scene img').evaluate((img) => (img as HTMLImageElement).currentSrc);
+    page
+      .locator('.scene img')
+      .first()
+      .first()
+      .evaluate((img) => (img as HTMLImageElement).currentSrc);
   const settings = page.getByRole('button', { name: 'Settings' });
 
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -156,7 +160,12 @@ test('changes the picture in view of the settings, with motion', async ({ page }
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'heather');
   await expect
-    .poll(() => page.locator('.scene img').evaluate((img) => (img as HTMLImageElement).currentSrc))
+    .poll(() =>
+      page
+        .locator('.scene img')
+        .first()
+        .evaluate((img) => (img as HTMLImageElement).currentSrc),
+    )
     .toContain('evening');
 
   // The window leaves the heading and the signpost uncovered.
@@ -220,62 +229,103 @@ for (const [width, height] of [
   });
 }
 
-// Browser windows at common sizes. The lane and the sheep are along the foot of the picture.
-test('keeps the lane, the sheep and the cottage in view', async ({ page }) => {
+/** Where the walls and chimneys of the cottage are on the screen, once the view has moved in. */
+const cottage = (page: Page) =>
+  page.locator('.view').evaluate((view) => {
+    const { left, top, width } = view.getBoundingClientRect();
+    // Its edges in the picture, in the picture's own pixels.
+    const [wide, west, east, chimneys, step] =
+      innerWidth > innerHeight ? [6000, 3022, 3450, 1683, 2035] : [1800, 778, 1228, 1937, 2305];
+    const pixel = width / wide;
+    return {
+      left: left + west * pixel,
+      right: left + east * pixel,
+      top: top + chimneys * pixel,
+      bottom: top + step * pixel,
+    };
+  });
+
+test('ends with the words in the first third and the cottage in the rest', async ({ page }) => {
   for (const [width, height] of [
-    [390, 844],
     [1280, 680],
     [1440, 780],
+    [1440, 900],
     [1728, 960],
     [1920, 950],
     [2560, 1300],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    const { field, cottage } = await page.locator('.scene img').evaluate(async (element) => {
-      const img = element as HTMLImageElement;
-      await img.decode();
-      const { offsetWidth: width, offsetHeight: height } = img;
-      const cover = Math.max(width / img.naturalWidth, height / img.naturalHeight);
-      const [wide, tall] = [img.naturalWidth * cover, img.naturalHeight * cover];
-      const style = getComputedStyle(img);
-      const numbers = (value: string) => value.match(/[\d.]+/g)!.map(Number);
-      const [x, y] = numbers(style.objectPosition);
-      const [originX, originY] = numbers(style.transformOrigin);
-      const [closer] = numbers(style.transform);
-
-      // Where the front door and the cottage's left wall are in the picture, and so on the screen.
-      const [wall, door] = wide > tall ? [0.504, 0.745] : [0.43, 0.63];
-      const onScreen = (at: number, size: number, box: number, position: number, origin: number) =>
-        origin + (at * size - ((size - box) * position) / 100 - origin) * closer;
-      const below = height - onScreen(door, tall, height, y, originY);
-      return { field: below / height, cottage: onScreen(wall, wide, width, x, originX) };
-    });
-    expect(field, `below the front door at ${width}×${height}`).toBeGreaterThan(0.2);
-    if (width > height) {
-      const sign = (await page.locator('.signpost ul').boundingBox())!;
-      expect(cottage, `the cottage at ${width}×${height}`).toBeGreaterThan(width / 2);
-      expect(sign.x + sign.width, `the signpost at ${width}×${height}`).toBeLessThan(cottage);
+    const size = `at ${width}×${height}`;
+    const house = await cottage(page);
+    const hero = (await page.locator('.hero').boundingBox())!;
+    expect(house.left, size).toBeGreaterThan(width * 0.36);
+    expect(house.right, size).toBeLessThanOrEqual(width);
+    expect((house.left + house.right) / 2 / width, size).toBeCloseTo(2 / 3, 1);
+    expect(house.bottom - house.top, size).toBeGreaterThan(hero.height * 0.65);
+    expect(house.top, size).toBeGreaterThanOrEqual(0);
+    expect(house.bottom, size).toBeLessThan(hero.height);
+    for (const name of ['h1 span', '.intro p', '.signpost ul']) {
+      const right = await page.locator(name).evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect().right;
+      });
+      expect(right, `${name} ${size}`).toBeLessThan(Math.min(house.left, width * 0.38));
     }
   }
 });
 
+test('stacks the title, the cottage and the signpost on a phone', async ({ page }) => {
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [430, 932],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const size = `at ${width}×${height}`;
+    const house = await cottage(page);
+    const third = (await page.locator('.hero').boundingBox())!.height / 3;
+    const intro = (await page.locator('.intro').boundingBox())!;
+    const sign = (await page.locator('.signpost ul').boundingBox())!;
+    expect(intro.y + intro.height, size).toBeLessThan(third);
+    expect(house.top, size).toBeGreaterThan(third * 0.9);
+    expect(house.bottom, size).toBeLessThan(third * 2.1);
+    expect(house.left, size).toBeGreaterThan(0);
+    expect(house.right, size).toBeLessThan(width);
+    expect(sign.y, size).toBeGreaterThan(third * 2);
+  }
+});
+
 test('starts with the whole view, and moves in on the cottage', async ({ page }) => {
-  const zoom = () =>
-    page.locator('.scene img').evaluate((img) => new DOMMatrix(getComputedStyle(img).transform).a);
+  const view = page.locator('.view');
+  const zoom = () => view.evaluate((v) => new DOMMatrix(getComputedStyle(v).transform).a);
 
   await page.goto('/');
-  expect(await zoom(), 'with reduced motion').toBeCloseTo(1.35);
+  expect(await zoom(), 'with reduced motion').toBe(1);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.reload();
-  expect(await zoom()).toBeLessThan(1.2);
-  const lasts = await page.locator('.scene img').evaluate((img) => {
-    const [approach] = img.getAnimations();
-    return Number(approach.effect!.getComputedTiming().endTime);
+  const start = await view.evaluate((v) => {
+    const [approach] = v.getAnimations();
+    approach.pause();
+    approach.currentTime = 0;
+    const { left, top, right, bottom, width } = v.getBoundingClientRect();
+    const hero = document.querySelector('.hero')!.getBoundingClientRect();
+    const lasts = Number(approach.effect!.getComputedTiming().endTime);
+    approach.play();
+    return {
+      covers: left <= 0.5 && top <= 0.5 && right >= hero.right - 0.5 && bottom >= hero.bottom - 0.5,
+      closer: v.clientWidth / width,
+      lasts,
+    };
   });
-  expect(lasts).toBeLessThanOrEqual(5000);
-  await expect.poll(zoom, { timeout: 8000 }).toBeCloseTo(1.35);
+  expect(start.covers).toBe(true);
+  expect(start.closer).toBeGreaterThan(3);
+  expect(start.lasts).toBeLessThanOrEqual(5000);
+  await expect.poll(zoom, { timeout: 8000 }).toBe(1);
 });
 
 test('has Adrian on the left of the post and Martyn on the right', async ({ page }) => {
@@ -317,21 +367,52 @@ for (const [mode, zoom] of [
       await page.setViewportSize({ width, height });
       await page.goto('/');
       await page
-        .locator('.scene img')
-        .evaluate((img) => (img as HTMLImageElement).decode().catch(() => {}));
+        .locator('.scene')
+        .evaluate((scene) =>
+          Promise.all(
+            [...scene.querySelectorAll('img')].map((img) => img.decode().catch(() => {})),
+          ),
+        );
       const colour = await page
         .locator('.intro')
         .evaluate((intro) => getComputedStyle(intro).color.match(/\d+/g)!.map(Number));
       await page.addStyleTag({ content: '.intro, .settings-button { opacity: 0 }' });
       if (zoom === 'start') {
-        await page.addStyleTag({ content: '.scene img { transform: none !important }' });
+        // The haze that is behind the words at the end is not there yet.
+        await page.emulateMedia({ colorScheme: mode, reducedMotion: 'no-preference' });
+        await page.evaluate(() => {
+          for (const animation of document.getAnimations()) {
+            const { target, pseudoElement } = animation.effect as KeyframeEffect;
+            if (target!.matches('.view') || pseudoElement === '::after') {
+              animation.pause();
+              animation.currentTime = 0;
+            } else animation.finish();
+          }
+        });
       }
 
       for (const [words, least] of [
         ['h1', 3],
         ['.intro p', 4.5],
       ] as const) {
-        const clip = (await page.locator(words).boundingBox())!;
+        // Where the words are, rather than their box, which is as wide as the page.
+        const clip = await page.locator(words).evaluate((element) => {
+          const range = document.createRange();
+          const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          const lines: DOMRect[] = [];
+          while (text.nextNode()) {
+            range.selectNodeContents(text.currentNode);
+            lines.push(...range.getClientRects());
+          }
+          const x = Math.min(...lines.map(({ left }) => left));
+          const y = Math.min(...lines.map(({ top }) => top));
+          return {
+            x,
+            y,
+            width: Math.max(...lines.map(({ right }) => right)) - x,
+            height: Math.max(...lines.map(({ bottom }) => bottom)) - y,
+          };
+        });
         const { data, info } = await sharp(await page.screenshot({ clip }))
           .removeAlpha()
           .raw()

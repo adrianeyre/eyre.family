@@ -18,13 +18,13 @@
     <meta property="og:url" content="%SITE_URL%" />
     <meta property="og:title" content="The Eyre Family" />
     <meta property="og:description" content="Welcome to the home of the Eyre family on the web." />
-    <meta property="og:image" content="%SITE_URL%share.jpg" />
+    <meta property="og:image" content="%SITE_URL%share.jpg?v=2" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="The Eyre Family, above a cottage at the end of a winding country lane"
+      content="The Eyre Family, beside a whitewashed cottage with a tiled roof and roses round the door"
     />
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -56,7 +56,7 @@
             "url": "%SITE_URL%",
             "name": "The Eyre Family",
             "isPartOf": { "@id": "%SITE_URL%#website" },
-            "primaryImageOfPage": "%SITE_URL%share.jpg",
+            "primaryImageOfPage": "%SITE_URL%share.jpg?v=2",
             "mentions": [
               {
                 "@type": "Person",
@@ -98,53 +98,98 @@
 
     <main id="main" tabindex="-1">
       <div class="hero">
-        <picture class="scene">
-          <source
-            data-mode="dark"
-            media="(prefers-color-scheme: dark) and (max-aspect-ratio: 1/1)"
-            type="image/avif"
-            srcset="
-              /src/scene/evening-portrait-900.avif   900w,
-              /src/scene/evening-portrait-1800.avif 1800w
-            "
-            sizes="max(135vw, 68vh)"
-          />
-          <source
-            data-mode="dark"
-            media="(prefers-color-scheme: dark)"
-            type="image/avif"
-            srcset="
-              /src/scene/evening-landscape-1600.avif 1600w,
-              /src/scene/evening-landscape-2400.avif 2400w,
-              /src/scene/evening-landscape-3600.avif 3600w,
-              /src/scene/evening-landscape-6000.avif 6000w
-            "
-            sizes="max(135vw, 297vh)"
-          />
-          <source
-            media="(max-aspect-ratio: 1/1)"
-            type="image/avif"
-            srcset="/src/scene/day-portrait-900.avif 900w, /src/scene/day-portrait-1800.avif 1800w"
-            sizes="max(135vw, 68vh)"
-          />
-          <source
-            type="image/avif"
-            srcset="
-              /src/scene/day-landscape-1600.avif 1600w,
-              /src/scene/day-landscape-2400.avif 2400w,
-              /src/scene/day-landscape-3600.avif 3600w,
-              /src/scene/day-landscape-6000.avif 6000w
-            "
-            sizes="max(135vw, 297vh)"
-          />
-          <img
-            src="/src/scene/day-landscape-2400.jpg"
-            alt="A whitewashed cottage with a tiled roof, at the end of a winding country lane between green hills"
-            width="6000"
-            height="2730"
-            fetchpriority="high"
-          />
-        </picture>
+        <div class="scene">
+          <div class="view">
+            <picture>
+              <source
+                data-mode="dark"
+                media="(prefers-color-scheme: dark) and (max-aspect-ratio: 1/1)"
+                type="image/avif"
+                srcset="
+                  /src/scene/evening-portrait-900.avif   900w,
+                  /src/scene/evening-portrait-1800.avif 1800w
+                "
+                sizes="max(100vw, 50vh)"
+              />
+              <source
+                data-mode="dark"
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  /src/scene/evening-landscape-1600.avif 1600w,
+                  /src/scene/evening-landscape-2400.avif 2400w,
+                  /src/scene/evening-landscape-3600.avif 3600w,
+                  /src/scene/evening-landscape-6000.avif 6000w
+                "
+                sizes="max(100vw, 220vh)"
+              />
+              <source
+                media="(max-aspect-ratio: 1/1)"
+                type="image/avif"
+                srcset="
+                  /src/scene/day-portrait-900.avif   900w,
+                  /src/scene/day-portrait-1800.avif 1800w
+                "
+                sizes="max(100vw, 50vh)"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  /src/scene/day-landscape-1600.avif 1600w,
+                  /src/scene/day-landscape-2400.avif 2400w,
+                  /src/scene/day-landscape-3600.avif 3600w,
+                  /src/scene/day-landscape-6000.avif 6000w
+                "
+                sizes="max(100vw, 220vh)"
+              />
+              <img
+                src="/src/scene/day-landscape-2400.jpg"
+                alt="A whitewashed cottage with a tiled roof, at the end of a winding country lane between green hills"
+                width="6000"
+                height="2730"
+                fetchpriority="high"
+              /> </picture
+            ><!-- The part the page ends on, much sharper, and laid over the whole. --><picture
+              class="close"
+              ><source
+                data-mode="dark"
+                media="(prefers-color-scheme: dark) and (max-aspect-ratio: 1/1)"
+                type="image/avif"
+                srcset="
+                  /src/scene/evening-portrait-close-1045.avif 1045w,
+                  /src/scene/evening-portrait-close-2090.avif 2090w
+                "
+                sizes="min(163vw, 80vh)" />
+              <source
+                data-mode="dark"
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  /src/scene/evening-landscape-close-1600.avif 1600w,
+                  /src/scene/evening-landscape-close-3000.avif 3000w,
+                  /src/scene/evening-landscape-close-4752.avif 4752w
+                "
+                sizes="min(171vw, 289vh)" />
+              <source
+                media="(max-aspect-ratio: 1/1)"
+                type="image/avif"
+                srcset="
+                  /src/scene/day-portrait-close-1045.avif 1045w,
+                  /src/scene/day-portrait-close-2090.avif 2090w
+                "
+                sizes="min(163vw, 80vh)" />
+              <source
+                type="image/avif"
+                srcset="
+                  /src/scene/day-landscape-close-1600.avif 1600w,
+                  /src/scene/day-landscape-close-3000.avif 3000w,
+                  /src/scene/day-landscape-close-4752.avif 4752w
+                "
+                sizes="min(171vw, 289vh)" />
+              <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""
+            /></picture>
+          </div>
+        </div>
 
         <header class="intro">
           <h1>The Eyre <span>Family</span></h1>
