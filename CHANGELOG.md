@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0](https://github.com/adrianeyre/eyre.family/compare/v1.0.0...v1.1.0) (2026-12-31)
+
+### Features
+
+* add Martyn to the signpost and zoom in on the cottage ([bd4e5d4](https://github.com/adrianeyre/eyre.family/commit/bd4e5d461f4bc313040a30aff0b4d88929d9971b))
+
 ## 1.0.0 (2026-12-31)
 
 ### Features
