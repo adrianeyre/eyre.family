@@ -33,13 +33,14 @@ function contrast(a: number[], b: number[]) {
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test('introduces the family and links to Adrian', async ({ page }) => {
+test('introduces the family and links to each of them', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Eyre Family');
-  await expect(page.getByRole('link', { name: 'Adrian' })).toContainText('adrian.eyre.family');
+  await expect(page.getByRole('link', { name: 'Adrian Eyre' })).toContainText('adrian.eyre.family');
   for (const [name, href] of [
-    ['Adrian', 'https://adrianeyre.co.uk'],
+    ['Adrian Eyre', 'https://adrianeyre.co.uk'],
+    ['Martyn Eyre', 'https://martyn.eyre.family'],
     ['Website design', 'https://github.com/adrianeyre/eyre.family'],
   ] as const) {
     const link = page.getByRole('link', { name });
@@ -160,7 +161,7 @@ test('changes the picture in view of the settings, with motion', async ({ page }
 
   // The window leaves the heading and the signpost uncovered.
   const settings = (await page.getByRole('dialog').boundingBox())!;
-  for (const name of ['.intro p', '.signpost a']) {
+  for (const name of ['.intro p', '.signpost']) {
     const box = (await page.locator(name).boundingBox())!;
     expect(box.x + box.width, name).toBeLessThanOrEqual(settings.x);
   }
@@ -187,7 +188,7 @@ for (const [width, height] of [
       await box('h1 '),
       await box('.intro'),
       await box('.settings-button'),
-      await box('.signpost a'),
+      await box('.signpost ul'),
     ];
     expect(sign.y).toBeGreaterThanOrEqual(intro.y + intro.height);
     expect(sign.x + sign.width).toBeLessThanOrEqual(width);
@@ -219,9 +220,86 @@ for (const [width, height] of [
   });
 }
 
+// Browser windows at common sizes. The lane and the sheep are along the foot of the picture.
+test('keeps the lane, the sheep and the cottage in view', async ({ page }) => {
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 680],
+    [1440, 780],
+    [1728, 960],
+    [1920, 950],
+    [2560, 1300],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const { field, cottage } = await page.locator('.scene img').evaluate(async (element) => {
+      const img = element as HTMLImageElement;
+      await img.decode();
+      const { offsetWidth: width, offsetHeight: height } = img;
+      const cover = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+      const [wide, tall] = [img.naturalWidth * cover, img.naturalHeight * cover];
+      const style = getComputedStyle(img);
+      const numbers = (value: string) => value.match(/[\d.]+/g)!.map(Number);
+      const [x, y] = numbers(style.objectPosition);
+      const [originX, originY] = numbers(style.transformOrigin);
+      const [closer] = numbers(style.transform);
+
+      // Where the front door and the cottage's left wall are in the picture, and so on the screen.
+      const [wall, door] = wide > tall ? [0.504, 0.745] : [0.43, 0.63];
+      const onScreen = (at: number, size: number, box: number, position: number, origin: number) =>
+        origin + (at * size - ((size - box) * position) / 100 - origin) * closer;
+      const below = height - onScreen(door, tall, height, y, originY);
+      return { field: below / height, cottage: onScreen(wall, wide, width, x, originX) };
+    });
+    expect(field, `below the front door at ${width}×${height}`).toBeGreaterThan(0.2);
+    if (width > height) {
+      const sign = (await page.locator('.signpost ul').boundingBox())!;
+      expect(cottage, `the cottage at ${width}×${height}`).toBeGreaterThan(width / 2);
+      expect(sign.x + sign.width, `the signpost at ${width}×${height}`).toBeLessThan(cottage);
+    }
+  }
+});
+
+test('starts with the whole view, and moves in on the cottage', async ({ page }) => {
+  const zoom = () =>
+    page.locator('.scene img').evaluate((img) => new DOMMatrix(getComputedStyle(img).transform).a);
+
+  await page.goto('/');
+  expect(await zoom(), 'with reduced motion').toBeCloseTo(1.35);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  expect(await zoom()).toBeLessThan(1.2);
+  const lasts = await page.locator('.scene img').evaluate((img) => {
+    const [approach] = img.getAnimations();
+    return Number(approach.effect!.getComputedTiming().endTime);
+  });
+  expect(lasts).toBeLessThanOrEqual(5000);
+  await expect.poll(zoom, { timeout: 8000 }).toBeCloseTo(1.35);
+});
+
+test('has Adrian on the left of the post and Martyn on the right', async ({ page }) => {
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const adrian = (await page.getByRole('link', { name: 'Adrian Eyre' }).boundingBox())!;
+    const martyn = (await page.getByRole('link', { name: 'Martyn Eyre' }).boundingBox())!;
+    expect(adrian.x + adrian.width).toBeLessThan(martyn.x);
+    expect(martyn.x + martyn.width).toBeLessThanOrEqual(width);
+    expect(adrian.y).toBeCloseTo(martyn.y, 0);
+  }
+});
+
 // axe cannot tell what is behind text that lies over a picture, so this measures it.
-for (const mode of ['light', 'dark'] as const) {
-  test(`keeps the words readable over the ${mode} picture`, async ({ page }) => {
+for (const [mode, zoom] of [
+  ['light', 'end'],
+  ['dark', 'end'],
+  ['light', 'start'],
+  ['dark', 'start'],
+] as const) {
+  test(`keeps the words readable over the ${mode} picture, at the ${zoom} of the zoom`, async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme: mode });
     for (const [width, height] of [
       [320, 568],
@@ -245,6 +323,9 @@ for (const mode of ['light', 'dark'] as const) {
         .locator('.intro')
         .evaluate((intro) => getComputedStyle(intro).color.match(/\d+/g)!.map(Number));
       await page.addStyleTag({ content: '.intro, .settings-button { opacity: 0 }' });
+      if (zoom === 'start') {
+        await page.addStyleTag({ content: '.scene img { transform: none !important }' });
+      }
 
       for (const [words, least] of [
         ['h1', 3],
@@ -274,6 +355,6 @@ test('copes with the text spacing that WCAG 1.4.12 asks for', async ({ page }) =
   });
   expect(await overflow(page)).toBe(0);
   const intro = (await page.locator('.intro').boundingBox())!;
-  const sign = (await page.locator('.signpost a').boundingBox())!;
+  const sign = (await page.locator('.signpost ul').boundingBox())!;
   expect(sign.y).toBeGreaterThanOrEqual(intro.y + intro.height);
 });

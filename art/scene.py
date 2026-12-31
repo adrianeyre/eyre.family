@@ -67,7 +67,7 @@ def turn(p, angle):
 
 DOOR = HOUSE + turn(np.array([0.0, -3.4]), HOUSE_TURN)
 ROAD_POINTS = np.array(
-    [[-14, 6], [-11, 22], [-4, 30], [5, 34.5], [12.8, 39.5], [11.6, 45], [4, 49], [1.8, 53], [4.2, 57.5], DOOR]
+    [[-3, 8], [-1, 19], [2, 26], [8, 30], [11.5, 35], [10.5, 41], [5, 45], [2, 50], [3.8, 56], DOOR]
 )
 
 
@@ -830,8 +830,8 @@ gate = [at_house(-1.6, -D / 2 - 5.2), at_house(1.6, -D / 2 - 5.2)]
 runs = [
     stone_wall([gate[0], at_house(-7.5, -D / 2 - 4.8), at_house(-10.5, -D / 2 - 1.5), at_house(-12, 6)]),
     stone_wall([gate[1], at_house(7.5, -D / 2 - 4.6), at_house(12.5, -D / 2 - 1.5), at_house(17, 5)]),
-    stone_wall([[-60, 74], [-38, 66], [-20, 62], at_house(-10.5, -D / 2 - 1.5)]),
-    stone_wall([at_house(12.5, -D / 2 - 1.5), [30, 58], [46, 62], [66, 70]]),
+    stone_wall([[-135, 92], [-60, 74], [-38, 66], [-20, 62], at_house(-10.5, -D / 2 - 1.5)]),
+    stone_wall([at_house(12.5, -D / 2 - 1.5), [30, 58], [46, 62], [66, 70], [135, 86]]),
 ]
 scatter("stone walls", rocks, *[np.array(sum((list(r[k]) for r in runs), [])) for k in range(3)])
 for g in gate:
@@ -869,14 +869,22 @@ def sheep(name, grazing):
 
 
 flock = np.array(
-    [[-9, 46], [-11.5, 49], [-6.5, 51], [-14, 45], [-17, 50], [-3.5, 45], [-12.5, 54], [-20, 53], [21, 45], [24, 50], [17.5, 50], [3.4, 41.5], [6.6, 43.2], [13.5, 51.5]], float
+    [
+        # Inside the bends of the lane, and beside it.
+        [4.2, 37], [6.8, 39.5], [1.6, 40.5], [9.5, 48], [13, 51.5], [8.5, 26.5],
+        # To its right.
+        [16.5, 44], [19.5, 47.5], [18, 38], [23, 42], [25.5, 48], [15.5, 31], [22.5, 35],
+        # To its left.
+        [-3.5, 45], [-6, 50], [-9.5, 47], [-12.5, 53], [-17, 49],
+    ],
+    float,
 )
 scatter("flock", [sheep("ewe", True), sheep("ram", False)], on_land(flock), upright(len(flock)), rng.uniform(0.85, 1.1, len(flock)))
 
 # Grass, thicker near the camera, and kept off the road and out of the house.
 def meadow(n, y0, y1, power=1.0):
     y = y0 + (y1 - y0) * rng.random(n) ** power
-    x = rng.uniform(-0.66, 0.66, n) * (y + 4)
+    x = rng.uniform(-1.35, 1.35, n) * (y + 4)
     d, half = road_distance(x, y)
     local = turn(np.column_stack([x, y]) - HOUSE, -HOUSE_TURN)
     inside = (np.abs(local[:, 0]) < W / 2 + 0.1) & (np.abs(local[:, 1]) < D / 2 + 0.1)
@@ -885,7 +893,7 @@ def meadow(n, y0, y1, power=1.0):
     return np.column_stack([x, y])[ok], d[ok], half[ok]
 
 
-xy, d, half = meadow(420_000, 9, 105, 1.35)
+xy, d, half = meadow(860_000, 9, 105, 1.35)
 patch = 0.5 + 0.5 * np.sin(xy[:, 0] / 3.1 + 2 * np.sin(xy[:, 1] / 4.7)) * np.sin(xy[:, 1] / 2.9)
 size = rng.uniform(0.6, 1.1, len(xy)) * (0.65 + 0.6 * patch)
 size *= np.where(d < half + 0.1, 0.45, 1) * (1 + 0.35 * np.exp(-(((d - half - 0.7) / 0.6) ** 2)))
@@ -894,7 +902,7 @@ tufts = [tuft(26, 0.34, 0.085) for _ in range(6)]
 wide = size * (1 + xy[:, 1] / 70)
 scatter("grass", tufts, on_land(xy), upright(len(xy), 0.1), np.column_stack([wide, wide, size]))
 
-xy, d, half = meadow(26_000, 10, 62, 1.3)
+xy, d, half = meadow(52_000, 10, 62, 1.3)
 drift = np.sin(xy[:, 0] / 2.3 + 1) * np.sin(xy[:, 1] / 3.1) + rng.normal(0, 0.35, len(xy))
 xy = xy[(drift > 0.35) & (d > half + 0.2)]
 blooms = [flower("white", 9, 0.045, 0.34), flower("yellow", 6, 0.036, 0.30), flower("white", 8, 0.04, 0.40), flower("pink", 5, 0.036, 0.36)]
@@ -964,7 +972,7 @@ t.links.new(mix.outputs[0], seen.inputs[0])
 # What lights the land is a little stronger than what the camera sees.
 light = n("ShaderNodeBackground")
 t.links.new(mix.outputs[0], light.inputs[0])
-light.inputs[1].default_value = 0.95 if DAY else 2.8
+light.inputs[1].default_value = 0.95 if DAY else 4.2
 path = n("ShaderNodeLightPath")
 both = n("ShaderNodeMixShader")
 t.links.new(path.outputs["Is Camera Ray"], both.inputs[0])
@@ -977,10 +985,10 @@ t.links.new(both.outputs[0], n("ShaderNodeOutputWorld").inputs[0])
 camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
 scene.collection.objects.link(camera)
 scene.camera = camera
-width, tall = (3840, 2400) if WIDE else (1800, 3600)
-horizon = 0.30 if WIDE else 0.34  # From the bottom of the picture.
+width, tall = (6000, 2730) if WIDE else (1800, 3600)
+horizon = 0.31 if WIDE else 0.404  # From the bottom of the picture.
 camera.data.sensor_fit = "HORIZONTAL"
-camera.data.lens = 30 if WIDE else 66
+camera.data.lens = 14.07 if WIDE else 48.9  # Wide, as the page starts here and moves in by a third.
 camera.data.shift_y = (0.5 - horizon) * tall / width
 camera.data.clip_end = 9000
 camera.location = (0, 0, 7.2)

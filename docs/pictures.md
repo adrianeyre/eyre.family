@@ -4,8 +4,10 @@
 
 The countryside is a 3D model, written in Python in `art/scene.py` and rendered with
 [Blender](https://www.blender.org) 5.3. There are four pictures: day and evening, each in landscape
-at 3840 by 2400 pixels and in portrait at 1800 by 3600. The browser downloads one, in a size that
-suits the screen.
+at 6000 by 2730 pixels and in portrait at 1800 by 3600. The browser downloads one, in a size that
+suits the screen. The landscape is wider than most screens, so that they crop its sides and not the
+lane and the sheep along its foot. Both shapes show more than the page ends on, because it opens on
+the whole view and moves in by the amount in `--closer`, in `src/style.css`.
 
 The files the site serves are in the repository, so you need this only to change them.
 

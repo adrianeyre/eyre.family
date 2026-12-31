@@ -151,7 +151,22 @@ main:focus {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 58% 45%;
+  object-position: 40% 45%;
+
+  /*
+   * The page opens on the whole view and moves in on the cottage. The still point is to the left of
+   * it, so that it ends on the right, clear of the title and the signpost.
+   */
+  transform: scale(var(--closer));
+  transform-origin: 15% 68%;
+
+  --closer: 1.35;
+}
+
+@media (aspect-ratio <= 1/1) {
+  .scene img {
+    transform-origin: 25% 64%;
+  }
 }
 
 .intro {
@@ -217,19 +232,21 @@ h1 span {
   background: var(--brand-hover);
 }
 
-/* Signpost: one arm for each member of the family */
+/* Signpost: an arm for each member of the family, pointing left and right in turn */
 
 .signpost {
+  --post: 1em;
+
   position: relative;
   align-self: flex-start;
-  padding: 1.5em 0 clamp(1.5rem, 5vh, 3.5rem);
-  font-size: clamp(1rem, 1.5vw, 1.5rem);
+  padding: 1.25em 0 clamp(1.5rem, 5vh, 3.5rem);
+  font-size: clamp(0.875rem, 0.6rem + 0.8vw, 1.5rem);
 }
 
 .signpost::before {
   position: absolute;
-  inset: 0 auto 0 2em;
-  width: 1em;
+  inset: 0 auto 0 calc(50% - var(--post) / 2);
+  width: var(--post);
   border-radius: 0.5rem 0.5rem 0 0;
   background: linear-gradient(90deg, #fff, #e4e7e6 45%, #9da6a6);
   box-shadow: 0 0 0 1px rgb(16 22 28 / 45%);
@@ -239,40 +256,111 @@ h1 span {
 .signpost ul {
   position: relative;
   display: grid;
-  gap: 0.75em;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75em var(--post);
   padding: 0;
   list-style: none;
   filter: drop-shadow(0 0.35em 0.4em rgb(10 20 16 / 45%));
 }
 
+/* Each arm turns about the end that is fixed to the post. */
+.signpost li {
+  --lean: 1deg;
+
+  display: grid;
+  transform-origin: 100% 50%;
+}
+
+.signpost li:nth-child(even) {
+  --lean: -1deg;
+
+  transform-origin: 0 50%;
+}
+
 .signpost a {
-  display: block;
+  display: grid;
   border-radius: 0.25rem;
   color: #fff;
   text-decoration: none;
-  transform-origin: 2.5em 50%;
+  transform-origin: inherit;
   transition: transform 200ms ease-out;
 }
 
 /* The white edge of the arm is this shape, and its face is the same shape again, smaller. */
 .arm,
 .arm::before {
-  clip-path: polygon(0 0, calc(100% - 1.75em) 0, 100% 50%, calc(100% - 1.75em) 100%, 0 100%);
+  clip-path: polygon(1.5em 0, 100% 0, 100% 100%, 1.5em 100%, 0 50%);
 }
 
 .arm {
   position: relative;
   display: grid;
-  padding: 0.7em 3.25em 0.8em 1.25em;
+  align-content: center;
+  padding: 0.7em 1em 0.8em 2.25em;
   background: #fff;
 }
 
 .arm::before {
   position: absolute;
-  inset: 0.2em 0.32em 0.2em 0.2em;
+  inset: 0.2em 0.2em 0.2em 0.32em;
   background: var(--brand);
   transition: background-color 200ms ease-out;
   content: '';
+}
+
+li:nth-child(even) .arm,
+li:nth-child(even) .arm::before {
+  clip-path: polygon(0 0, calc(100% - 1.5em) 0, 100% 50%, calc(100% - 1.5em) 100%, 0 100%);
+}
+
+li:nth-child(even) .arm {
+  padding-right: 2.25em;
+  padding-left: 1em;
+}
+
+li:nth-child(even) .arm::before {
+  inset: 0.2em 0.32em 0.2em 0.2em;
+}
+
+/* Small screens: slimmer arms, in the middle of a phone, that leave the lane in view. */
+@media (width < 40rem), (height <= 30rem) {
+  .signpost {
+    font-size: 0.875rem;
+  }
+
+  .arm {
+    padding-right: 0.7em;
+    padding-left: 1.9em;
+  }
+
+  li:nth-child(even) .arm {
+    padding-right: 1.9em;
+    padding-left: 0.7em;
+  }
+}
+
+@media (width < 30rem) {
+  .signpost {
+    align-self: center;
+  }
+}
+
+/* Too narrow for both arms side by side, so one goes above the other. */
+@media (width < 22rem) {
+  .signpost ul {
+    grid-template-columns: 1fr;
+    width: 16.5em;
+  }
+
+  .signpost li {
+    justify-self: start;
+    transform-origin: 65% 50%;
+  }
+
+  .signpost li:nth-child(even) {
+    justify-self: end;
+    transform-origin: 35% 50%;
+  }
 }
 
 .signpost a:hover .arm::before,
@@ -287,9 +375,10 @@ h1 span {
 }
 
 .name {
-  font-size: 1.75em;
+  font-size: 1.5em;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 .place {
@@ -303,8 +392,8 @@ h1 span {
 }
 
 .new-tab {
-  width: 0.85em;
-  height: 0.85em;
+  width: 0.6em;
+  height: 0.6em;
   fill: currentcolor;
 }
 
@@ -647,16 +736,33 @@ legend {
 
 @media (prefers-reduced-motion: no-preference) {
   .signpost a:hover {
-    transform: rotate(-1.5deg);
+    transform: rotate(calc(var(--lean) * 1.5));
   }
 
-  /* The post comes up out of the grass, and its arm swings round to point the way. */
+  /*
+   * It waits for the picture; src/main.ts adds .near. WCAG 2.2.2 asks for a way to pause anything
+   * that moves for more than five seconds, so it takes no longer than that.
+   */
+  .scene img {
+    animation: approach 5s cubic-bezier(0.35, 0, 0.25, 1) backwards paused;
+  }
+
+  .scene .near {
+    animation-play-state: running;
+  }
+
+  @keyframes approach {
+    from {
+      transform: none;
+    }
+  }
+
+  /* The post comes up out of the grass, and its arms swing round to point the way. */
   .signpost {
     animation: rise 900ms var(--arrive) backwards;
   }
 
   .signpost li {
-    transform-origin: 2.5em 50%;
     animation: swing 1100ms 250ms var(--travel) backwards;
   }
 
@@ -672,11 +778,11 @@ legend {
 
   @keyframes swing {
     0% {
-      transform: rotate(-16deg);
+      transform: rotate(calc(var(--lean) * 16));
     }
 
     65% {
-      transform: rotate(2.5deg);
+      transform: rotate(calc(var(--lean) * -2.5));
     }
   }
 

@@ -18,7 +18,7 @@
 ## Add someone to the signpost
 
 Copy the `<li>` inside `<nav class="signpost">` in `index.html`, and change the address and the
-words. Each one is another arm on the post. Keep `target="_blank"`, and the hidden words "(opens in a
+words. Arms point left and right in turn, so a third goes on the left, below Adrian's. Keep `target="_blank"`, and the hidden words "(opens in a
 new tab)" that go with it.
 
 ## Colours and themes

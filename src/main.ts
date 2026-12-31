@@ -57,6 +57,7 @@ function fetchOtherPicture() {
 }
 
 const picture = document.querySelector<HTMLImageElement>('.scene img')!;
+void picture.decode().finally(() => picture.classList.add('near'));
 const isEvening = () => picture.currentSrc.includes('evening');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
