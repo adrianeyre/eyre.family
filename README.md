@@ -3,7 +3,7 @@
 The home page of the Eyre family, at [eyre.family](https://eyre.family): a cottage at the end of a
 winding lane, and a signpost to each member of the family's own website.
 
-![The home page by day: the heading over open sky, a cottage among green hills, sheep, and a signpost to Adrian's and Martyn's websites](docs/images/home-day.jpg)
+![The home page by day: the heading and a signpost to Adrian's and Martyn's websites on the left, and a whitewashed cottage filling the rest](docs/images/home-day.jpg)
 
 It is one static page, built with [Vite](https://vite.dev) and TypeScript and published to GitHub
 Pages. It has a light and a dark mode, three colour themes, and is built to meet WCAG 2.2 at

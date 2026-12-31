@@ -1,11 +1,13 @@
 /**
- * Makes every picture the site serves, from art/icon.svg and the four renders of art/scene.py:
+ * Makes every picture the site serves, from art/icon.svg and the renders of art/scene.py:
  *
  *   node art/images.ts <folder of renders>
  *
- * The folder holds day-landscape.png, day-portrait.png, evening-landscape.png and
- * evening-portrait.png. Without a folder, only the icons are made.
+ * The folder holds day-landscape.png, day-portrait.png, day-landscape-close.png,
+ * day-portrait-close.png, and the same for evening. Any that are missing are left as they were.
+ * Without a folder, only the icons are made.
  */
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
@@ -18,10 +20,16 @@ if (renders) {
     day: { brightness: 1.08, saturation: 1.22 },
     evening: { brightness: 1.04, saturation: 1.15 },
   };
-  const sizes = { landscape: [1600, 2400, 3600, 6000], portrait: [900, 1800] };
+  const sizes = {
+    landscape: [1600, 2400, 3600, 6000],
+    portrait: [900, 1800],
+    'landscape-close': [1600, 3000, 4752],
+    'portrait-close': [1045, 2090],
+  };
   for (const time of ['day', 'evening'] as const) {
     for (const [shape, widths] of Object.entries(sizes)) {
       const source = `${renders}/${time}-${shape}.png`;
+      if (!existsSync(source)) continue;
       await Promise.all(
         widths.map((width) =>
           sharp(source)
@@ -34,11 +42,13 @@ if (renders) {
     }
   }
   // For the few browsers without AVIF.
-  await sharp(`${renders}/day-landscape.png`)
-    .resize({ width: 2400 })
-    .modulate(grade.day)
-    .jpeg({ quality: 80, mozjpeg: true })
-    .toFile('src/scene/day-landscape-2400.jpg');
+  if (existsSync(`${renders}/day-landscape.png`)) {
+    await sharp(`${renders}/day-landscape.png`)
+      .resize({ width: 2400 })
+      .modulate(grade.day)
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toFile('src/scene/day-landscape-2400.jpg');
+  }
 }
 
 const square = await readFile('art/icon.svg', 'utf8');

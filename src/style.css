@@ -144,28 +144,95 @@ main:focus {
 .scene {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  container-type: size;
 }
 
-/* Placed so that the words stay over the sky, whatever the shape of the screen. */
-.scene img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 40% 45%;
+/*
+ * The page opens on the whole view and moves in on the cottage. On a wide screen the cottage ends up
+ * in the last two thirds, beside the words and the signpost. On a tall one it has the middle third,
+ * between them. This is the end; `approach`, below, is the way there.
+ */
+.view {
+  /* The picture, and in it the cottage: its middle, its foot and its width. All in its own pixels. */
+  --wide: 6000;
+  --tall: 2730;
+  --cottage-x: 3237;
+  --cottage-y: 2050;
+  --cottage: 426;
 
-  /*
-   * The page opens on the whole view and moves in on the cottage. The still point is to the left of
-   * it, so that it ends on the right, clear of the title and the signpost.
-   */
-  transform: scale(var(--closer));
-  transform-origin: 15% 68%;
+  /* How wide the cottage is on the screen, and where that point of it goes. */
+  --width: min(55cqw, 93cqh, max(45cqw, 100cqw - 24rem));
+  --x: min(max(67cqw, 23.5rem + var(--width) / 2), 100cqw - var(--width) / 2);
+  --y: 83cqh;
 
-  --closer: 1.35;
+  /* The part of the picture that art/scene.py also renders close up. */
+  --close-left: 2380;
+  --close-top: 1390;
+  --close-wide: 1320;
+  --close-tall: 800;
+
+  /* One pixel of the picture, at the end and at the start, when it just covers the screen. */
+  --pixel: calc(var(--width) / var(--cottage));
+  --far: max(100cqw / var(--wide), 100cqh / var(--tall));
+  --left: calc(var(--x) - var(--cottage-x) * var(--pixel));
+  --top: calc(var(--y) - var(--cottage-y) * var(--pixel));
+
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: calc(var(--wide) * var(--pixel));
+  height: calc(var(--tall) * var(--pixel));
+  transform-origin: 0 0;
 }
 
 @media (aspect-ratio <= 1/1) {
-  .scene img {
-    transform-origin: 25% 64%;
+  .view {
+    --wide: 1800;
+    --tall: 3600;
+    --cottage-x: 1003;
+    --cottage-y: 2121;
+    --cottage: 450;
+    --width: min(78cqw, 38cqh);
+    --x: 50cqw;
+    --y: 50cqh;
+    --close-left: 530;
+    --close-top: 1520;
+    --close-wide: 950;
+    --close-tall: 1200;
+  }
+}
+
+.view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.close {
+  position: absolute;
+  top: calc(var(--close-top) * var(--pixel));
+  left: calc(var(--close-left) * var(--pixel));
+  width: calc(var(--close-wide) * var(--pixel));
+  height: calc(var(--close-tall) * var(--pixel));
+}
+
+/* By day the words end up over the hills, so there is a haze behind them. */
+.scene::after {
+  --haze: light-dark(rgb(219 235 242 / 66%), rgb(12 18 38 / 40%));
+
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--haze) max(30%, 22rem), transparent max(48%, 29rem));
+  mask-image: linear-gradient(#000 55%, transparent 85%);
+  content: '';
+}
+
+@media (aspect-ratio <= 1/1) {
+  .scene::after {
+    background: linear-gradient(var(--haze) 28%, transparent 42%);
+    mask-image: none;
   }
 }
 
@@ -322,6 +389,22 @@ li:nth-child(even) .arm::before {
   inset: 0.2em 0.32em 0.2em 0.2em;
 }
 
+/* On a wide screen the words and the signpost keep to the first third, beside the cottage. */
+@media (aspect-ratio > 1/1) {
+  h1 {
+    font-size: clamp(2rem, min(6.4vw, 16vh), 10rem);
+  }
+
+  .intro p {
+    max-width: max(15em, 27vw);
+    font-size: clamp(1.125rem, 1.45vw, 1.5rem);
+  }
+
+  .signpost {
+    font-size: clamp(0.875rem, 1.15vw, 1.75rem);
+  }
+}
+
 /* Small screens: slimmer arms, in the middle of a phone, that leave the lane in view. */
 @media (width < 40rem), (height <= 30rem) {
   .signpost {
@@ -347,8 +430,22 @@ li:nth-child(even) .arm::before {
 
 /* Too narrow for both arms side by side, so one goes above the other. */
 @media (width < 22rem) {
+  h1 {
+    font-size: 2.25rem;
+  }
+
+  .intro p {
+    margin-top: 0.5rem;
+  }
+
+  .signpost {
+    padding: 0.5em 0;
+    font-size: 0.75rem;
+  }
+
   .signpost ul {
     grid-template-columns: 1fr;
+    row-gap: 0.25em;
     width: 16.5em;
   }
 
@@ -740,20 +837,36 @@ legend {
   }
 
   /*
-   * It waits for the picture; src/main.ts adds .near. WCAG 2.2.2 asks for a way to pause anything
+   * It waits for the pictures; src/main.ts adds .near. WCAG 2.2.2 asks for a way to pause anything
    * that moves for more than five seconds, so it takes no longer than that.
    */
-  .scene img {
+  .view {
     animation: approach 5s cubic-bezier(0.35, 0, 0.25, 1) backwards paused;
   }
 
-  .scene .near {
+  .scene::after {
+    animation: haze 2.5s ease-out backwards paused;
+  }
+
+  .near .view,
+  .near::after {
     animation-play-state: running;
   }
 
   @keyframes approach {
     from {
-      transform: none;
+      /* The tangent of an arctangent is how CSS divides one length by another. */
+      transform: translate(
+          calc((100cqw - var(--wide) * var(--far)) * 0.4 - var(--left)),
+          calc((100cqh - var(--tall) * var(--far)) * 0.45 - var(--top))
+        )
+        scale(tan(atan2(var(--far), var(--pixel))));
+    }
+  }
+
+  @keyframes haze {
+    from {
+      opacity: 0;
     }
   }
 

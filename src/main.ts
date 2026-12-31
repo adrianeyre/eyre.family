@@ -44,21 +44,33 @@ applyMode();
 
 /** Fetches the other time of day before it is asked for, so that it can fade in whole. */
 function fetchOtherPicture() {
-  const source = [...document.querySelectorAll<HTMLSourceElement>('.scene source')].find(
-    ({ dataset, media }) =>
-      Boolean(dataset.mode) === !isEvening() &&
-      matchMedia(media.replace(/\(prefers-color-scheme: \w+\)/, 'all').replace('not all', 'all'))
-        .matches,
-  );
-  if (!source) return;
-  const picture = new Image();
-  picture.sizes = source.sizes;
-  picture.srcset = source.srcset;
+  for (const { parentElement } of pictures) {
+    const source = [...parentElement!.querySelectorAll('source')].find(
+      ({ dataset, media }) =>
+        Boolean(dataset.mode) === !isEvening() &&
+        matchMedia(
+          media.replace(/\(prefers-color-scheme: \w+\)/, 'all').replace('not all', 'all') || 'all',
+        ).matches,
+    );
+    if (!source) continue;
+    const other = new Image();
+    other.sizes = source.sizes;
+    other.srcset = source.srcset;
+  }
 }
 
-const picture = document.querySelector<HTMLImageElement>('.scene img')!;
-void picture.decode().finally(() => picture.classList.add('near'));
-const isEvening = () => picture.currentSrc.includes('evening');
+/** The whole view, and the sharper picture of the cottage that lies over it. */
+const pictures = [...document.querySelectorAll<HTMLImageElement>('.scene img')];
+const [whole, closeUp] = pictures;
+const isEvening = () => whole.currentSrc.includes('evening');
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const ready = (picture: HTMLImageElement) => picture.decode().catch(() => {});
+
+// The view moves in once there is something to see, and gives the close picture a moment to arrive.
+void ready(whole)
+  .then(() => Promise.race([ready(closeUp), wait(1500)]))
+  .then(() => document.querySelector('.scene')!.classList.add('near'));
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 document
@@ -77,9 +89,6 @@ settings.addEventListener('change', ({ target }) => {
   document.startViewTransition(async () => {
     apply();
     // The page holds still until the picture is ready, so never for long.
-    await Promise.race([
-      picture.decode().catch(() => {}),
-      new Promise((done) => setTimeout(done, 300)),
-    ]);
+    await Promise.race([Promise.all(pictures.map(ready)), wait(300)]);
   });
 });
