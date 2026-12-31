@@ -1,0 +1,639 @@
+@import url('@fontsource-variable/cabin');
+
+/*
+ * Each colour is given for light, then for dark. Every pair of colours that meet has the contrast
+ * WCAG 2.2 AA asks for, in each theme and mode; the tests check them.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Meadow, the default theme */
+  --brand: light-dark(#1b5239, #143c2b);
+  --brand-hover: light-dark(#133d2a, #1f5a40);
+  --accent: light-dark(#1b5239, #8fd6ae);
+  --on-accent: light-dark(#fff, #0c2418);
+  --ink: light-dark(#0e2c20, #f0f6f2);
+
+  /* Every theme */
+  --surface: light-dark(#fff, #161b22);
+  --surface-2: light-dark(#f1f4f5, #1f262f);
+  --text: light-dark(#1d2529, #e8edf1);
+  --muted: light-dark(#4d595f, #b0bcc6);
+  --line: light-dark(#79868c, #7d8b97);
+  --sky: light-dark(#a9cfe4, #0c1226);
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+
+  scroll-padding-bottom: 9rem;
+}
+
+:root[data-theme='coast'] {
+  --brand: light-dark(#124a78, #0f3557);
+  --brand-hover: light-dark(#0c365a, #1a5080);
+  --accent: light-dark(#124a78, #8ec8f5);
+  --on-accent: light-dark(#fff, #081f33);
+  --ink: light-dark(#0b2943, #eff5fb);
+}
+
+:root[data-theme='heather'] {
+  --brand: light-dark(#6a2a63, #4a1f47);
+  --brand-hover: light-dark(#4f1d4a, #6e3069);
+  --accent: light-dark(#6a2a63, #e9afe0);
+  --on-accent: light-dark(#fff, #331030);
+  --ink: light-dark(#3a1336, #fbf1f9);
+}
+
+:root[data-mode='light'] {
+  color-scheme: light;
+}
+
+:root[data-mode='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--surface);
+  color: var(--text);
+  font:
+    400 1.125rem/1.5 'Cabin Variable',
+    'Gill Sans',
+    sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Two rings, so that one of them shows on any part of the picture. */
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px #10161c;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  z-index: 2;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* Scene */
+
+main {
+  display: grid;
+  flex: 1;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: hidden;
+  padding: clamp(1.5rem, 6vh, 4rem) var(--gutter) 0;
+  background: var(--sky);
+}
+
+main:focus {
+  outline: 0;
+  box-shadow: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Placed so that the words stay over the sky, whatever the shape of the screen. */
+.scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 45%;
+}
+
+.intro {
+  position: relative;
+  color: var(--ink);
+}
+
+h1 {
+  font-size: clamp(2.75rem, min(12vw, 16vh), 10rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* The F has more space on its left than the T above it. */
+h1 span {
+  display: block;
+  margin-left: -0.06em;
+}
+
+.intro p {
+  max-width: 24em;
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.icon-button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button:hover {
+  background: var(--surface-2);
+}
+
+.settings-button {
+  position: absolute;
+  top: clamp(1rem, 4vh, 2.5rem);
+  right: clamp(1rem, 3vw, 2.5rem);
+  background: var(--brand);
+  color: #fff;
+}
+
+.settings-button:hover {
+  background: var(--brand-hover);
+}
+
+/* Signpost: one arm for each member of the family */
+
+.signpost {
+  position: relative;
+  align-self: flex-start;
+  padding: 1.5em 0 clamp(2.5rem, 10vh, 6rem);
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
+}
+
+.signpost::before {
+  position: absolute;
+  inset: 0 auto 0 2em;
+  width: 1em;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: linear-gradient(90deg, #fff, #e4e7e6 45%, #9da6a6);
+  box-shadow: 0 0 0 1px rgb(16 22 28 / 45%);
+  content: '';
+}
+
+.signpost ul {
+  position: relative;
+  display: grid;
+  gap: 0.75em;
+  padding: 0;
+  list-style: none;
+  filter: drop-shadow(0 0.35em 0.4em rgb(10 20 16 / 45%));
+}
+
+.signpost a {
+  display: block;
+  border-radius: 0.25rem;
+  color: #fff;
+  text-decoration: none;
+  transform-origin: 2.5em 50%;
+  transition: transform 200ms ease-out;
+}
+
+/* The white edge of the arm is this shape, and its face is the same shape again, smaller. */
+.arm,
+.arm::before {
+  clip-path: polygon(0 0, calc(100% - 1.75em) 0, 100% 50%, calc(100% - 1.75em) 100%, 0 100%);
+}
+
+.arm {
+  position: relative;
+  display: grid;
+  padding: 0.7em 3.25em 0.8em 1.25em;
+  background: #fff;
+}
+
+.arm::before {
+  position: absolute;
+  inset: 0.2em 0.32em 0.2em 0.2em;
+  background: var(--brand);
+  transition: background-color 200ms ease-out;
+  content: '';
+}
+
+.signpost a:hover .arm::before,
+.signpost a:active .arm::before {
+  background: var(--brand-hover);
+}
+
+.name,
+.place,
+.alias {
+  position: relative;
+}
+
+.name {
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.place {
+  font-size: 1.0625em;
+  line-height: 1.3;
+}
+
+.alias {
+  font-size: max(0.8125em, 0.8125rem);
+  line-height: 1.4;
+}
+
+.new-tab {
+  width: 0.8em;
+  height: 0.8em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+}
+
+/* Footer */
+
+footer {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding: 0.5rem 1rem;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+footer a,
+footer button {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.125rem;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.25em;
+}
+
+footer a:hover,
+footer button:hover {
+  text-decoration: underline;
+}
+
+.github {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentcolor;
+}
+
+/* On a short screen, or one zoomed in a long way, a footer that stays put would hide the page. */
+@media (height <= 30rem) {
+  :root {
+    scroll-padding-bottom: 0;
+  }
+
+  footer {
+    position: static;
+  }
+
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  h1 {
+    font-size: 2.75rem;
+  }
+
+  .intro p {
+    max-width: 15em;
+    margin-top: 0.5rem;
+    line-height: 1.3;
+  }
+}
+
+/* Windows that open over the page */
+
+.dialog {
+  flex-direction: column;
+  width: min(45rem, calc(100vw - 2rem));
+  max-height: min(86vh, 56rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 35%);
+}
+
+.dialog[open] {
+  display: flex;
+}
+
+.dialog-small {
+  width: min(30rem, calc(100vw - 2rem));
+}
+
+.dialog::backdrop {
+  background: rgb(8 14 20 / 60%);
+}
+
+.dialog :focus-visible {
+  outline-color: var(--accent);
+  box-shadow: none;
+}
+
+.dialog-head,
+.dialog-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem 0.75rem 1.5rem;
+}
+
+.dialog-head {
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-head h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+.dialog-foot {
+  justify-content: flex-end;
+  background: var(--surface-2);
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.button:hover {
+  text-decoration: underline;
+}
+
+.dialog-body {
+  min-height: 0;
+  padding: 1.25rem 1.5rem 1.75rem;
+  overflow: auto;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.dialog-body:focus-visible {
+  outline-offset: -3px;
+}
+
+.dialog-body h3 {
+  margin-top: 1.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+}
+
+.dialog-body h4 {
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+}
+
+.dialog-body p,
+.dialog-body ul {
+  margin-top: 0.5rem;
+}
+
+.dialog-body ul {
+  padding-left: 1.25rem;
+}
+
+.dialog-body li + li {
+  margin-top: 0.375rem;
+}
+
+.dialog-body a {
+  color: var(--accent);
+}
+
+.dialog-body .updated,
+.hint {
+  margin-top: 0;
+  color: var(--muted);
+}
+
+.status {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.375rem;
+}
+
+.dialog-body .status {
+  margin-top: 1rem;
+}
+
+table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+caption {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+/* Settings */
+
+fieldset {
+  padding: 0;
+  border: 0;
+}
+
+fieldset + fieldset {
+  margin-top: 1.5rem;
+}
+
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+#settings-form + .hint {
+  margin-top: 1.5rem;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.choice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.choice:hover {
+  background: var(--surface-2);
+}
+
+.choice:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--accent);
+}
+
+.swatch {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.swatch-meadow {
+  background: #2c7a56;
+}
+
+.swatch-coast {
+  background: #1f6cab;
+}
+
+.swatch-heather {
+  background: #96408c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signpost a:hover {
+    transform: rotate(-1.5deg);
+  }
+
+  .dialog[open] {
+    animation: arrive 200ms ease-out;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+}
+
+/* Windows contrast themes replace every background, so give the edges back. */
+@media (forced-colors: active) {
+  .arm,
+  .settings-button,
+  .button {
+    border: 1px solid;
+  }
+
+  .arm {
+    clip-path: none;
+  }
+
+  .intro {
+    background: Canvas;
+  }
+}

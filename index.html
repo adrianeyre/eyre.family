@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Eyre Family | Our home on the web</title>
+    <meta
+      name="description"
+      content="Welcome to the home of the Eyre family on the web. Follow the signpost to find each of us, starting with Adrian Eyre, a lead software developer."
+    />
+    <meta name="author" content="The Eyre Family" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="%SITE_URL%" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Eyre Family" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:title" content="The Eyre Family" />
+    <meta property="og:description" content="Welcome to the home of the Eyre family on the web." />
+    <meta property="og:image" content="%SITE_URL%share.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The Eyre Family, above a cottage at the end of a winding country lane"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#8fc1de" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1226" />
+    <meta name="apple-mobile-web-app-title" content="Eyre Family" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+    <link rel="icon" type="image/png" href="/icon-96.png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "%SITE_URL%#website",
+            "url": "%SITE_URL%",
+            "name": "The Eyre Family",
+            "description": "The home of the Eyre family on the web.",
+            "inLanguage": "en-GB"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "%SITE_URL%#page",
+            "url": "%SITE_URL%",
+            "name": "The Eyre Family",
+            "isPartOf": { "@id": "%SITE_URL%#website" },
+            "primaryImageOfPage": "%SITE_URL%share.jpg",
+            "mentions": {
+              "@type": "Person",
+              "@id": "https://adrianeyre.co.uk/#person",
+              "name": "Adrian Eyre",
+              "url": "https://adrianeyre.co.uk/"
+            }
+          }
+        ]
+      }
+    </script>
+
+    <!-- Applies saved settings before anything is drawn. main.ts does the rest. -->
+    <script>
+      try {
+        for (const key of ['mode', 'theme']) {
+          const saved = localStorage.getItem('eyre-family:' + key);
+          if (saved) document.documentElement.dataset[key] = saved;
+        }
+      } catch {
+        // Storage is blocked, so the defaults stand.
+      }
+    </script>
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/node_modules/@fontsource-variable/cabin/files/cabin-latin-wght-normal.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+
+    <main id="main" tabindex="-1">
+      <div class="hero">
+        <picture class="scene">
+          <source
+            data-mode="dark"
+            media="(prefers-color-scheme: dark) and (max-aspect-ratio: 1/1)"
+            type="image/avif"
+            srcset="
+              /src/scene/evening-portrait-900.avif   900w,
+              /src/scene/evening-portrait-1800.avif 1800w
+            "
+            sizes="max(100vw, 50vh)"
+          />
+          <source
+            data-mode="dark"
+            media="(prefers-color-scheme: dark)"
+            type="image/avif"
+            srcset="
+              /src/scene/evening-landscape-1280.avif 1280w,
+              /src/scene/evening-landscape-1920.avif 1920w,
+              /src/scene/evening-landscape-2560.avif 2560w,
+              /src/scene/evening-landscape-3840.avif 3840w
+            "
+            sizes="max(100vw, 160vh)"
+          />
+          <source
+            media="(max-aspect-ratio: 1/1)"
+            type="image/avif"
+            srcset="/src/scene/day-portrait-900.avif 900w, /src/scene/day-portrait-1800.avif 1800w"
+            sizes="max(100vw, 50vh)"
+          />
+          <source
+            type="image/avif"
+            srcset="
+              /src/scene/day-landscape-1280.avif 1280w,
+              /src/scene/day-landscape-1920.avif 1920w,
+              /src/scene/day-landscape-2560.avif 2560w,
+              /src/scene/day-landscape-3840.avif 3840w
+            "
+            sizes="max(100vw, 160vh)"
+          />
+          <img
+            src="/src/scene/day-landscape-1920.jpg"
+            alt="A whitewashed cottage with a tiled roof, at the end of a winding country lane between green hills"
+            width="3840"
+            height="2400"
+            fetchpriority="high"
+          />
+        </picture>
+
+        <header class="intro">
+          <h1>The Eyre <span>Family</span></h1>
+          <p>Eyre is an old word for a journey. This is where ours starts.</p>
+        </header>
+
+        <button
+          class="icon-button settings-button"
+          type="button"
+          command="show-modal"
+          commandfor="settings"
+          aria-haspopup="dialog"
+          aria-label="Settings"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.25" />
+            <path
+              d="M10.05 4.96L10.33 2.24L13.67 2.24L13.95 4.96L15.60 5.65L17.72 3.92L20.08 6.28L18.35 8.40L19.04 10.05L21.76 10.33L21.76 13.67L19.04 13.95L18.35 15.60L20.08 17.72L17.72 20.08L15.60 18.35L13.95 19.04L13.67 21.76L10.33 21.76L10.05 19.04L8.40 18.35L6.28 20.08L3.92 17.72L5.65 15.60L4.96 13.95L2.24 13.67L2.24 10.33L4.96 10.05L5.65 8.40L3.92 6.28L6.28 3.92L8.40 5.65Z"
+            />
+          </svg>
+        </button>
+
+        <nav class="signpost" aria-label="Family websites">
+          <ul>
+            <li>
+              <a href="https://adrianeyre.co.uk" target="_blank" rel="noopener">
+                <span class="arm">
+                  <span class="name">Adrian</span>
+                  <span class="place">
+                    adrianeyre.co.uk
+                    <svg class="new-tab" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" />
+                    </svg>
+                    <span class="visually-hidden">(opens in a new tab)</span>
+                  </span>
+                  <span class="alias">adrian.eyre.family</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </main>
+
+    <footer>
+      <nav aria-label="About this website">
+        <ul>
+          <li>
+            <a href="https://github.com/adrianeyre/eyre.family" target="_blank" rel="noopener">
+              <svg class="github" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.27.74-1.56-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.2-3.1-.12-.29-.52-1.46.11-3.05 0 0 .98-.31 3.2 1.18a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.18 3.2-1.18.63 1.59.23 2.76.11 3.05.75.81 1.2 1.84 1.2 3.1 0 4.43-2.7 5.41-5.26 5.69.42.36.8 1.08.8 2.18v3.23c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"
+                />
+              </svg>
+              Website design <span class="visually-hidden">(opens in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <button
+              type="button"
+              command="show-modal"
+              commandfor="changelog"
+              aria-haspopup="dialog"
+            >
+              Version: %VERSION% <span class="visually-hidden">(changelog)</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" command="show-modal" commandfor="privacy" aria-haspopup="dialog">
+              Privacy Policy
+            </button>
+          </li>
+          <li>
+            <button type="button" command="show-modal" commandfor="terms" aria-haspopup="dialog">
+              Terms and Conditions
+            </button>
+          </li>
+          <li>
+            <button type="button" command="show-modal" commandfor="cookies" aria-haspopup="dialog">
+              Cookie Policy
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              command="show-modal"
+              commandfor="accessibility"
+              aria-haspopup="dialog"
+            >
+              Accessibility
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </footer>
+
+    <dialog
+      id="settings"
+      class="dialog dialog-small"
+      aria-labelledby="settings-title"
+      closedby="any"
+    >
+      <div class="dialog-head">
+        <h2 id="settings-title">Settings</h2>
+        <button
+          class="icon-button"
+          type="button"
+          command="close"
+          commandfor="settings"
+          aria-label="Close settings"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <section class="dialog-body" aria-labelledby="settings-title" tabindex="0">
+        <div id="settings-form">
+          <fieldset>
+            <legend>Mode</legend>
+            <div class="choices">
+              <label class="choice">
+                <input type="radio" name="mode" value="system" checked />
+                <span>System</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="mode" value="light" />
+                <span>Light</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="mode" value="dark" />
+                <span>Dark</span>
+              </label>
+            </div>
+            <p class="hint">System matches your device.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Colour theme</legend>
+            <div class="choices">
+              <label class="choice">
+                <input type="radio" name="theme" value="meadow" checked />
+                <span class="swatch swatch-meadow"></span><span>Meadow</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="theme" value="coast" />
+                <span class="swatch swatch-coast"></span><span>Coast</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="theme" value="heather" />
+                <span class="swatch swatch-heather"></span><span>Heather</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="hint">Your choices are saved in this browser.</p>
+      </section>
+      <div class="dialog-foot">
+        <button class="button" type="button" command="close" commandfor="settings">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="changelog" class="dialog" aria-labelledby="changelog-title" closedby="any">
+      <div class="dialog-head">
+        <h2 id="changelog-title">Changelog</h2>
+        <button
+          class="icon-button"
+          type="button"
+          command="close"
+          commandfor="changelog"
+          aria-label="Close changelog"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <section class="dialog-body" aria-labelledby="changelog-title" tabindex="0">
+        %CHANGELOG%
+      </section>
+      <div class="dialog-foot">
+        <button class="button" type="button" command="close" commandfor="changelog">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="privacy" class="dialog" aria-labelledby="privacy-title" closedby="any">
+      <div class="dialog-head">
+        <h2 id="privacy-title">Privacy Policy</h2>
+        <button
+          class="icon-button"
+          type="button"
+          command="close"
+          commandfor="privacy"
+          aria-label="Close privacy policy"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <section class="dialog-body" aria-labelledby="privacy-title" tabindex="0">
+        <p class="updated">Last updated: December 2026</p>
+        <h3>In short</h3>
+        <p>
+          This website has no accounts, forms, analytics, tracking or advertising. We do not collect
+          any information about you.
+        </p>
+        <h3>Hosting</h3>
+        <p>
+          The site is hosted by GitHub Pages. Like any web host, GitHub receives your IP address and
+          browser details when you visit, and it may log them to keep its service secure. See the
+          <a
+            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+            target="_blank"
+            rel="noopener"
+            >GitHub privacy statement <span class="visually-hidden">(opens in a new tab)</span></a
+          >.
+        </p>
+        <h3>Your settings</h3>
+        <p>
+          The mode and colour theme you choose are saved in your own browser. They are never sent to
+          us.
+        </p>
+        <h3>Links to other websites</h3>
+        <p>
+          We link to other websites, such as those of family members and GitHub. Each has its own
+          privacy policy.
+        </p>
+        <h3>Questions</h3>
+        <p>
+          Please
+          <a href="https://github.com/adrianeyre/eyre.family/issues" target="_blank" rel="noopener"
+            >open an issue on GitHub <span class="visually-hidden">(opens in a new tab)</span></a
+          >. Issues are public, so leave out anything private.
+        </p>
+      </section>
+      <div class="dialog-foot">
+        <button class="button" type="button" command="close" commandfor="privacy">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="terms" class="dialog" aria-labelledby="terms-title" closedby="any">
+      <div class="dialog-head">
+        <h2 id="terms-title">Terms and Conditions</h2>
+        <button
+          class="icon-button"
+          type="button"
+          command="close"
+          commandfor="terms"
+          aria-label="Close terms and conditions"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <section class="dialog-body" aria-labelledby="terms-title" tabindex="0">
+        <p class="updated">Last updated: December 2026</p>
+        <h3>Using this website</h3>
+        <p>
+          This is a personal, non-commercial website about the Eyre family. You are welcome to read
+          it and link to it. By using it, you agree to these terms.
+        </p>
+        <h3>What you may copy</h3>
+        <p>
+          The words and pictures belong to the Eyre family unless we say otherwise. Please ask
+          before you reuse them.
+        </p>
+        <h3>Links to other websites</h3>
+        <p>We are not responsible for what is on the websites we link to.</p>
+        <h3>No warranty</h3>
+        <p>
+          We take care over this website, but provide it as it is and cannot promise that it will
+          always be available or free from mistakes. Nothing here limits any right you have by law.
+        </p>
+        <h3>Changes</h3>
+        <p>We may update these terms. The date above says when they last changed.</p>
+      </section>
+      <div class="dialog-foot">
+        <button class="button" type="button" command="close" commandfor="terms">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="cookies" class="dialog" aria-labelledby="cookies-title" closedby="any">
+      <div class="dialog-head">
+        <h2 id="cookies-title">Cookie Policy</h2>
+        <button
+          class="icon-button"
+          type="button"
+          command="close"
+          commandfor="cookies"
+          aria-label="Close cookie policy"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <section class="dialog-body" aria-labelledby="cookies-title" tabindex="0">
+        <p class="updated">Last updated: December 2026</p>
+        <h3>No cookies</h3>
+        <p>
+          This website does not set any cookies. If you change a setting, it is remembered in your
+          browser&rsquo;s local storage. That is only used to show the site the way you asked, so it
+          does not need your consent.
+        </p>
+        <h3>What is stored</h3>
+        <table>
+          <caption>
+            Browser storage this website uses
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Purpose</th>
+              <th scope="col">How long</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>eyre-family:mode</code></th>
+              <td>Light or dark mode</td>
+              <td>Until you choose System or clear this site&rsquo;s data</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>eyre-family:theme</code></th>
+              <td>Colour theme</td>
+              <td>Until you choose Meadow or clear this site&rsquo;s data</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Removing it</h3>
+        <p>
+          Clear this site&rsquo;s data in your browser, and every setting goes back to its default.
+        </p>
+      </section>
+      <div class="dialog-foot">
+        <button class="button" type="button" command="close" commandfor="cookies">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="accessibility" class="dialog" aria-labelledby="accessibility-title" closedby="any">
+      <div class="dialog-head">
+        <h2 id="accessibility-title">Accessibility</h2>
+        <button
+          class="icon-button"
+          type="button"
+          command="close"
+          commandfor="accessibility"
+          aria-label="Close accessibility"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <section class="dialog-body" aria-labelledby="accessibility-title" tabindex="0">
+        <p class="updated">Last reviewed: December 2026</p>
+        <p class="status">
+          <strong>Conformance status:</strong> this website is built to meet the Web Content
+          Accessibility Guidelines (WCAG) 2.2 at <strong>Level AA</strong>.
+        </p>
+        <h3>What we have done</h3>
+        <ul>
+          <li>
+            <strong>Keyboard:</strong> everything works with a keyboard alone, with a clear focus
+            outline. Escape closes any window that opens over the page.
+          </li>
+          <li>
+            <strong>Screen readers:</strong> the page has one main heading and labelled landmarks.
+            Every control has a name, and links that open a new tab say so.
+          </li>
+          <li>
+            <strong>Contrast:</strong> text has a contrast of at least 4.5:1, and controls and focus
+            outlines at least 3:1, in every theme and mode.
+          </li>
+          <li>
+            <strong>Zoom and small screens:</strong> the page fits a screen 320 pixels wide without
+            scrolling sideways, and copes with larger text and spacing.
+          </li>
+          <li><strong>Target size:</strong> every control is at least 24 by 24 pixels.</li>
+          <li>
+            <strong>Motion:</strong> movement is brief, and is turned off if your device asks for
+            reduced motion.
+          </li>
+        </ul>
+        <h3>How we check</h3>
+        <p>
+          Automated tests check the page and each of its windows with the axe accessibility engine
+          in Chromium, Firefox and WebKit whenever the site changes. It has not been audited by an
+          outside organisation.
+        </p>
+        <h3>Feedback</h3>
+        <p>
+          If something is hard to use, please
+          <a href="https://github.com/adrianeyre/eyre.family/issues" target="_blank" rel="noopener"
+            >open an issue on GitHub <span class="visually-hidden">(opens in a new tab)</span></a
+          >. Tell us what you were trying to do, and which browser and assistive technology you use.
+        </p>
+      </section>
+      <div class="dialog-foot">
+        <button class="button" type="button" command="close" commandfor="accessibility">
+          Close
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>
