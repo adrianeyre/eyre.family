@@ -146,6 +146,29 @@ test('follows the device until a mode is chosen, and remembers the choice', asyn
   await expect.poll(picture).toContain('day');
 });
 
+test('changes the picture in view of the settings, with motion', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await page.getByRole('radio', { name: 'Heather' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'heather');
+  await expect
+    .poll(() => page.locator('.scene img').evaluate((img) => (img as HTMLImageElement).currentSrc))
+    .toContain('evening');
+
+  // The window leaves the heading and the signpost uncovered.
+  const settings = (await page.getByRole('dialog').boundingBox())!;
+  for (const name of ['.intro p', '.signpost a']) {
+    const box = (await page.locator(name).boundingBox())!;
+    expect(box.x + box.width, name).toBeLessThanOrEqual(settings.x);
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
 for (const [width, height] of [
   [320, 568],
   [320, 256], // 1280×1024, zoomed to 400%

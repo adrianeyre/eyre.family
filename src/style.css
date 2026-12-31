@@ -23,6 +23,14 @@
   --sky: light-dark(#a9cfe4, #0c1226);
   --gutter: clamp(1.25rem, 5vw, 5rem);
 
+  /* The settings button, and the window that opens beneath it */
+  --cog-top: clamp(1rem, 4vh, 2.5rem);
+  --cog-side: clamp(1rem, 3vw, 2.5rem);
+
+  /* One curve for things that arrive, and one for things that change where they are */
+  --arrive: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --travel: cubic-bezier(0.45, 0, 0.1, 1);
+
   scroll-padding-bottom: 9rem;
 }
 
@@ -188,13 +196,9 @@ h1 span {
 }
 
 .icon-button svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: currentcolor;
 }
 
 .icon-button:hover {
@@ -203,8 +207,8 @@ h1 span {
 
 .settings-button {
   position: absolute;
-  top: clamp(1rem, 4vh, 2.5rem);
-  right: clamp(1rem, 3vw, 2.5rem);
+  top: var(--cog-top);
+  right: var(--cog-side);
   background: var(--brand);
   color: #fff;
 }
@@ -218,7 +222,7 @@ h1 span {
 .signpost {
   position: relative;
   align-self: flex-start;
-  padding: 1.5em 0 clamp(2.5rem, 10vh, 6rem);
+  padding: 1.5em 0 clamp(1.5rem, 5vh, 3.5rem);
   font-size: clamp(1rem, 1.5vw, 1.5rem);
 }
 
@@ -299,22 +303,21 @@ h1 span {
 }
 
 .new-tab {
-  width: 0.8em;
-  height: 0.8em;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.75;
+  width: 0.85em;
+  height: 0.85em;
+  fill: currentcolor;
 }
 
 /* Footer */
 
+/* Quiet, so that the signpost is the one block of colour. */
 footer {
   position: sticky;
   z-index: 1;
   bottom: 0;
   padding: 0.5rem 1rem;
-  background: var(--brand);
-  color: #fff;
+  background: var(--surface);
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
@@ -344,6 +347,7 @@ footer button {
 
 footer a:hover,
 footer button:hover {
+  color: var(--text);
   text-decoration: underline;
 }
 
@@ -403,8 +407,21 @@ footer button:hover {
   width: min(30rem, calc(100vw - 2rem));
 }
 
+/* It opens from its button, and leaves the picture it changes in view. */
+@media (height > 30rem) {
+  .dialog-settings {
+    max-height: calc(100vh - var(--cog-top) - 4.25rem);
+    margin: calc(var(--cog-top) + 3.25rem) var(--cog-side) auto auto;
+    transform-origin: calc(100% - 1.375rem) 0;
+  }
+
+  .dialog-settings::backdrop {
+    --shade: 15%;
+  }
+}
+
 .dialog::backdrop {
-  background: rgb(8 14 20 / 60%);
+  background: rgb(8 14 20 / var(--shade, 60%));
 }
 
 .dialog :focus-visible {
@@ -418,11 +435,16 @@ footer button:hover {
   flex: none;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem 0.75rem 1.5rem;
+  padding: 0.75rem 1.5rem;
 }
 
 .dialog-head {
   border-bottom: 1px solid var(--line);
+}
+
+/* Its cross, rather than its box, lines up with the words and the button below. */
+.dialog-head .icon-button {
+  margin-right: -0.6875rem;
 }
 
 .dialog-head h2 {
@@ -443,6 +465,7 @@ footer button:hover {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
+  text-box: trim-both cap alphabetic;
 }
 
 .button:hover {
@@ -604,20 +627,115 @@ legend {
   background: #96408c;
 }
 
+/* On a phone the words go under the buttons, so that each set of three stays in one row. */
+@media (width < 30rem) {
+  .choices {
+    grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  }
+
+  .choice {
+    flex-wrap: wrap;
+    align-content: center;
+    padding: 0.625rem;
+    line-height: 1.3;
+  }
+
+  .choice span:last-child {
+    flex-basis: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .signpost a:hover {
     transform: rotate(-1.5deg);
   }
 
-  .dialog[open] {
-    animation: arrive 200ms ease-out;
+  /* The post comes up out of the grass, and its arm swings round to point the way. */
+  .signpost {
+    animation: rise 900ms var(--arrive) backwards;
   }
 
-  @keyframes arrive {
+  .signpost li {
+    transform-origin: 2.5em 50%;
+    animation: swing 1100ms 250ms var(--travel) backwards;
+  }
+
+  .signpost li + li {
+    animation-delay: 330ms;
+  }
+
+  @keyframes rise {
     from {
-      opacity: 0;
-      transform: translateY(0.75rem);
+      transform: translateY(105%);
     }
+  }
+
+  @keyframes swing {
+    0% {
+      transform: rotate(-16deg);
+    }
+
+    65% {
+      transform: rotate(2.5deg);
+    }
+  }
+
+  /* Windows come from what opened them: the footer below, or the settings button above. */
+  .dialog {
+    --away: translateY(2rem);
+
+    opacity: 0;
+    transform: var(--away);
+    transition:
+      opacity 140ms ease-out,
+      transform 180ms ease-in,
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+
+  .dialog-settings {
+    --away: translateY(-0.5rem) scale(0.96);
+  }
+
+  .dialog[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 140ms, 320ms, 320ms, 320ms;
+    transition-timing-function: ease-out, var(--arrive), ease, ease;
+
+    @starting-style {
+      opacity: 0;
+      transform: var(--away);
+    }
+  }
+
+  .dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 180ms ease-out,
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  /* Day fades into evening, and one theme into another. src/main.ts starts it. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--change, 200ms);
+
+    /* Quick through the middle, where dark words are turning light and neither can be read. */
+    animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
   }
 }
 

@@ -14,7 +14,7 @@ automated tests cannot find every problem.
 | Focus not obscured      | Scrolling stops clear of the sticky footer, which stops being sticky on short screens |
 | Target size             | Every control is at least 24 by 24 pixels                                             |
 | Zoom and small screens  | The page fits 320 pixels across, and copes with wider text spacing                    |
-| Motion                  | Little moves, and nothing does if the device asks for reduced motion                  |
+| Motion                  | Movements are short and never repeat, and stop if the device asks for reduced motion  |
 | Windows contrast themes | Buttons and the signpost keep their edges                                             |
 
 ## Keep in mind

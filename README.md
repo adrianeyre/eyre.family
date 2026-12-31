@@ -28,6 +28,7 @@ Then open <http://localhost:5847>. [Getting started](docs/getting-started.md) ha
 | ------------------------------------------ | -------------------------------------------------------- |
 | [Getting started](docs/getting-started.md) | Installing, running, building, and every command         |
 | [Editing the site](docs/editing.md)        | Where things are, adding someone, themes and policies    |
+| [Design](docs/design.md)                   | The rules behind the layout, colour and motion           |
 | [Testing](docs/testing.md)                 | What is checked, and how to run it                       |
 | [Accessibility](docs/accessibility.md)     | How the page meets WCAG 2.2 AA, and what to keep in mind |
 | [Search and sharing](docs/seo.md)          | Metadata, link previews, the sitemap and icons           |

@@ -31,7 +31,6 @@ function save(setting: Setting, value: string) {
   } catch {
     // Storage is blocked, so the choice lasts until the page is closed.
   }
-  applyMode();
 }
 
 for (const setting of ['mode', 'theme'] as const) {
@@ -43,7 +42,43 @@ for (const setting of ['mode', 'theme'] as const) {
 }
 applyMode();
 
+/** Fetches the other time of day before it is asked for, so that it can fade in whole. */
+function fetchOtherPicture() {
+  const source = [...document.querySelectorAll<HTMLSourceElement>('.scene source')].find(
+    ({ dataset, media }) =>
+      Boolean(dataset.mode) === !isEvening() &&
+      matchMedia(media.replace(/\(prefers-color-scheme: \w+\)/, 'all').replace('not all', 'all'))
+        .matches,
+  );
+  if (!source) return;
+  const picture = new Image();
+  picture.sizes = source.sizes;
+  picture.srcset = source.srcset;
+}
+
+const picture = document.querySelector<HTMLImageElement>('.scene img')!;
+const isEvening = () => picture.currentSrc.includes('evening');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+document
+  .querySelector('.settings-button')!
+  .addEventListener('click', fetchOtherPicture, { once: true });
+
 settings.addEventListener('change', ({ target }) => {
   const { name, value } = target as HTMLInputElement;
-  save(name as Setting, value);
+  const apply = () => {
+    save(name as Setting, value);
+    applyMode();
+  };
+  if (calm.matches || !document.startViewTransition) return apply();
+
+  root.style.setProperty('--change', name === 'mode' ? '700ms' : '200ms');
+  document.startViewTransition(async () => {
+    apply();
+    // The page holds still until the picture is ready, so never for long.
+    await Promise.race([
+      picture.decode().catch(() => {}),
+      new Promise((done) => setTimeout(done, 300)),
+    ]);
+  });
 });
