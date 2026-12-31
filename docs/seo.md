@@ -6,8 +6,8 @@
   data, `robots.txt` and `sitemap.xml` all use it.
 - **Title and description** are in `index.html`. The tests keep the title within 60 characters and
   the description within 160, so that search engines can show them whole.
-- **Structured data** describes the website and the page, and mentions Adrian, using the same
-  identifier as his own site.
+- **Structured data** describes the website and the page, and mentions Adrian and Martyn.
+  Adrian has the same identifier there as on adrianeyre.co.uk.
 - **Link previews** use `public/share.jpg`, 1200 by 630 pixels. [Pictures](pictures.md) says how to
   make it again.
 

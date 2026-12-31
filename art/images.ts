@@ -18,7 +18,7 @@ if (renders) {
     day: { brightness: 1.08, saturation: 1.22 },
     evening: { brightness: 1.04, saturation: 1.15 },
   };
-  const sizes = { landscape: [1280, 1920, 2560, 3840], portrait: [900, 1800] };
+  const sizes = { landscape: [1600, 2400, 3600, 6000], portrait: [900, 1800] };
   for (const time of ['day', 'evening'] as const) {
     for (const [shape, widths] of Object.entries(sizes)) {
       const source = `${renders}/${time}-${shape}.png`;
@@ -35,10 +35,10 @@ if (renders) {
   }
   // For the few browsers without AVIF.
   await sharp(`${renders}/day-landscape.png`)
-    .resize({ width: 1920 })
+    .resize({ width: 2400 })
     .modulate(grade.day)
     .jpeg({ quality: 80, mozjpeg: true })
-    .toFile('src/scene/day-landscape-1920.jpg');
+    .toFile('src/scene/day-landscape-2400.jpg');
 }
 
 const square = await readFile('art/icon.svg', 'utf8');
